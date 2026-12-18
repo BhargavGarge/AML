@@ -1,0 +1,48 @@
+# Local Neo4j + Postgres for development.
+# From the repo root:  docker compose -f infra/docker-compose.yml up -d
+# To override the defaults below with your own .env:  add --env-file .env
+name: aml
+
+services:
+  neo4j:
+    image: neo4j:5-community
+    container_name: aml-neo4j
+    ports:
+      - "7474:7474" # Browser UI: http://localhost:7474
+      - "7687:7687" # Bolt (Python driver)
+    environment:
+      NEO4J_AUTH: ${NEO4J_USER:-neo4j}/${NEO4J_PASSWORD:-amlpassword}
+      NEO4J_PLUGINS: '["apoc"]'
+      # HI-Small is ~5M relationships; give Neo4j enough memory to load and query it.
+      NEO4J_server_memory_heap_initial__size: ${NEO4J_HEAP:-2G}
+      NEO4J_server_memory_heap_max__size: ${NEO4J_HEAP:-2G}
+      NEO4J_server_memory_pagecache_size: ${NEO4J_PAGECACHE:-2G}
+    volumes:
+      - neo4j-data:/data
+      - ../data:/import:ro # dataset files, readable from Cypher LOAD CSV
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:7474 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  postgres:
+    image: postgres:16
+    container_name: aml-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-aml}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-aml}
+      POSTGRES_DB: ${POSTGRES_DB:-aml}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-aml} -d ${POSTGRES_DB:-aml}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+volumes:
+  neo4j-data:
+  postgres-data:
