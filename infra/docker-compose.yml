@@ -1,4 +1,4 @@
-# Local Neo4j + Postgres for development.
+﻿# Local Neo4j + Postgres for development.
 # From the repo root:  docker compose -f infra/docker-compose.yml up -d
 # To override the defaults below with your own .env:  add --env-file .env
 name: aml
@@ -14,9 +14,9 @@ services:
       NEO4J_AUTH: ${NEO4J_USER:-neo4j}/${NEO4J_PASSWORD:-amlpassword}
       NEO4J_PLUGINS: '["apoc"]'
       # HI-Small is ~5M relationships; give Neo4j enough memory to load and query it.
-      NEO4J_server_memory_heap_initial__size: ${NEO4J_HEAP:-2G}
-      NEO4J_server_memory_heap_max__size: ${NEO4J_HEAP:-2G}
-      NEO4J_server_memory_pagecache_size: ${NEO4J_PAGECACHE:-2G}
+      NEO4J_server_memory_heap_initial__size: ${NEO4J_HEAP:-1G}
+      NEO4J_server_memory_heap_max__size: ${NEO4J_HEAP:-1G}
+      NEO4J_server_memory_pagecache_size: ${NEO4J_PAGECACHE:-1G}
     volumes:
       - neo4j-data:/data
       - ../data:/import:ro # dataset files, readable from Cypher LOAD CSV
