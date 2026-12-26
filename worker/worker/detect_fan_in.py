@@ -22,24 +22,18 @@ MIN_SENDER_PAYMENTS = 3
 
 QUERY = """
 MATCH (s:Account)-[t:SENT]->(r:Account)
-WHERE s <> r
-
-// One row per sender -> target pair. If the pair has only one payment,
-// min() simply gives that payment's time and tx_id.
-WITH r, s, count(t) AS times, min(t.timestamp) AS time, min(t.tx_id) AS tx_id
-
-// BLANK 1: rule 1, the sender paid this target only once ever.
-WHERE times = 1
-  AND time >= datetime($start) AND time < datetime($end)
-
-  // BLANK 2: rule 2, the sender's total payments must be at least which setting?
+// Rule 1: the only payment ever from s to r (pair_payments is precomputed by
+// add_pair_counts.py; the (pair_payments, timestamp) index makes this fast).
+WHERE t.pair_payments = 1
+  AND t.timestamp >= datetime($start) AND t.timestamp < datetime($end)
+  AND s <> r
+  // Rule 2: the sender is not a quiet one-off account.
   AND COUNT { (s)-[:SENT]->() } >= $min_sender_payments
 
 // One row per target: its qualifying senders and their payments.
-// BLANK 3: which value from the line above holds the payment's ID?
-WITH r, collect(s.id) AS senders, collect(tx_id) AS tx_ids
+WITH r, collect(s.id) AS senders, collect(t.tx_id) AS tx_ids
 
-// BLANK 4: rule 3, at least how many senders?
+// Rule 3: enough senders.
 WHERE size(senders) >= $min_senders
 
 RETURN r.id AS target, senders, tx_ids

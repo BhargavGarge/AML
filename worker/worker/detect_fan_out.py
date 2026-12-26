@@ -22,20 +22,16 @@ MIN_RECEIVERS = 10
 
 QUERY = """
 MATCH (s:Account)-[t:SENT]->(r:Account)
-WHERE s <> r
-
-// One row per source -> receiver pair.
-// BLANK 1: in fan-in the group was (r, s). Which account is the centre now?
-WITH s, r, count(t) AS times, min(t.timestamp) AS time, min(t.tx_id) AS tx_id
-
-WHERE times = 1
-  AND time >= datetime($start) AND time < datetime($end)
+// Rule 1: the only payment ever from s to r (pair_payments is precomputed by
+// add_pair_counts.py; the (pair_payments, timestamp) index makes this fast).
+WHERE t.pair_payments = 1
+  AND t.timestamp >= datetime($start) AND t.timestamp < datetime($end)
+  AND s <> r
 
 // One row per source: its receivers and their payments.
-// BLANK 2: whose IDs do we collect now: the senders' or the receivers'?
-WITH s, collect(r.id) AS receivers, collect(tx_id) AS tx_ids
+WITH s, collect(r.id) AS receivers, collect(t.tx_id) AS tx_ids
 
-// BLANK 3: at least how many receivers? Use the parameter.
+// Rule 2: enough receivers.
 WHERE size(receivers) >= $min_receivers
 
 RETURN s.id AS source, receivers, tx_ids
