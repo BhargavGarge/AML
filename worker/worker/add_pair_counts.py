@@ -29,7 +29,12 @@ CALL (s) {
 } IN TRANSACTIONS OF 2000 ROWS
 """
 
-INDEX_QUERY = "CREATE INDEX sent_timestamp IF NOT EXISTS FOR ()-[t:SENT]-() ON (t.timestamp)"
+INDEX_QUERIES = [
+    "CREATE INDEX sent_timestamp IF NOT EXISTS FOR ()-[t:SENT]-() ON (t.timestamp)",
+    # Lets detectors jump straight to "only payment ever, between these dates".
+    "CREATE INDEX sent_pair_time IF NOT EXISTS"
+    " FOR ()-[t:SENT]-() ON (t.pair_payments, t.timestamp)",
+]
 
 
 def main() -> None:
@@ -43,8 +48,9 @@ def main() -> None:
             session.run(PAIR_QUERY).consume()
         print(f"Done in {time.time() - started:.0f}s")
 
-        driver.execute_query(INDEX_QUERY)
-        print("Timestamp index created (Neo4j fills it in the background)")
+        for query in INDEX_QUERIES:
+            driver.execute_query(query)
+        print("Indexes created (Neo4j fills them in the background)")
 
 
 if __name__ == "__main__":
