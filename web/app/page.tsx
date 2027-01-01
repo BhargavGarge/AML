@@ -1,11 +1,12 @@
-export default function Home() {
+import { Suspense } from "react";
+
+import { CaseQueue } from "@/components/case-queue";
+import { Skeleton } from "@/components/ui";
+
+export default function QueuePage() {
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center gap-3 px-6">
-      <p className="font-mono text-xs uppercase tracking-widest opacity-50">Phase 0</p>
-      <h1 className="text-2xl font-semibold tracking-tight">AML Case Manager</h1>
-      <p className="text-sm opacity-70">
-        Case queue, case detail, graph view and metrics will live here.
-      </p>
-    </main>
+    <Suspense fallback={<div className="p-6"><Skeleton className="h-64 w-full" /></div>}>
+      <CaseQueue />
+    </Suspense>
   );
 }

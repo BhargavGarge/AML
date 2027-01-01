@@ -1,26 +1,130 @@
 @import "tailwindcss";
 
+/*
+  Design tokens. Dark first (Vercel / Linear style), light on toggle.
+  One accent colour, used only for actions and focus. Everything else is greys.
+  Role colours (graph) are the first three slots of the validated data-viz
+  palette, stepped separately for each mode.
+*/
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
+  --bg: #0b0b0c;
+  --panel: #111113;
+  --panel-2: #18181b;
+  --hover: #1d1d21;
+  --line: #25252a;
+  --line-strong: #34343a;
+  --text: #ededef;
+  --muted: #8b8d98;
+  --faint: #5f616b;
+  --accent: #7c85e0;
+  --accent-strong: #5e6ad2;
+  --accent-text: #ffffff;
+  --danger: #eb6263;
+
+  --role-source: #338ced;
+  --role-middle: #00a888;
+  --role-target: #e76624;
+  --grid: #26262b;
+
+  --pill-new-bg: rgba(51, 140, 237, 0.14);
+  --pill-new-fg: #7fb6f5;
+  --pill-review-bg: rgba(210, 142, 5, 0.16);
+  --pill-review-fg: #e6b450;
+  --pill-escalated-bg: rgba(235, 98, 99, 0.16);
+  --pill-escalated-fg: #f08a8b;
+  --pill-reported-bg: rgba(152, 135, 239, 0.16);
+  --pill-reported-fg: #b5a8f4;
+  --pill-closed-bg: rgba(139, 141, 152, 0.14);
+  --pill-closed-fg: #9a9ca6;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #fafafa;
+  --panel: #ffffff;
+  --panel-2: #f4f4f5;
+  --hover: #efeff1;
+  --line: #e6e6e9;
+  --line-strong: #d4d4d8;
+  --text: #191919;
+  --muted: #666666;
+  --faint: #9a9aa0;
+  --accent: #5e6ad2;
+  --accent-strong: #4f5bc4;
+  --accent-text: #ffffff;
+  --danger: #d63c3d;
+
+  --role-source: #257de0;
+  --role-middle: #00b894;
+  --role-target: #f47230;
+  --grid: #e7e7e7;
+
+  --pill-new-bg: rgba(37, 125, 224, 0.1);
+  --pill-new-fg: #1f6cc4;
+  --pill-review-bg: rgba(242, 166, 0, 0.14);
+  --pill-review-fg: #94650a;
+  --pill-escalated-bg: rgba(236, 70, 71, 0.1);
+  --pill-escalated-fg: #c23334;
+  --pill-reported-bg: rgba(106, 76, 226, 0.1);
+  --pill-reported-fg: #5a3fd0;
+  --pill-closed-bg: rgba(102, 102, 102, 0.1);
+  --pill-closed-fg: #666666;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-panel-2: var(--panel-2);
+  --color-hover: var(--hover);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-text: var(--accent-text);
+  --color-danger: var(--danger);
+  --color-role-source: var(--role-source);
+  --color-role-middle: var(--role-middle);
+  --color-role-target: var(--role-target);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html,
+body {
+  background: var(--bg);
+  color: var(--text);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
   font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 14px;
+  font-feature-settings: "cv11", "ss01";
+}
+
+/* Numbers line up in tables. */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+kbd {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 11px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  border: 1px solid var(--line-strong);
+  background: var(--panel-2);
+  color: var(--muted);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 35%, transparent);
 }

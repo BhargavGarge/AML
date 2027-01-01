@@ -15,6 +15,19 @@ jobs:
     defaults:
       run:
         working-directory: ${{ matrix.service }}
+    # A real Postgres, so the API's workflow tests (tests/test_api_workflow.py) run
+    # instead of skipping. They create and use their own aml_test database.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: aml
+          POSTGRES_PASSWORD: aml
+          POSTGRES_DB: aml
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U aml" --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6

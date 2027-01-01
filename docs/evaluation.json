@@ -1,0 +1,547 @@
+{
+  "generated_at": "2027-01-01T19:05:39+00:00",
+  "threshold": 30,
+  "alert_budget": 25,
+  "periods": {
+    "tuning": [
+      "2022-09-01",
+      "2022-09-07"
+    ],
+    "test": [
+      "2022-09-07",
+      "2022-09-11"
+    ]
+  },
+  "targeted_patterns": [
+    "CYCLE",
+    "FAN-IN",
+    "FAN-OUT",
+    "SCATTER-GATHER"
+  ],
+  "tuning": {
+    "threshold": 30,
+    "alerts": 62,
+    "alerts_per_day": 10.333333333333334,
+    "precision": 0.7096774193548387,
+    "recall_targeted": 0.36283185840707965,
+    "recall_all": 0.19090909090909092,
+    "payment_recall": 0.13557312252964426,
+    "by_pattern": {
+      "FAN-OUT": [
+        6,
+        29
+      ],
+      "CYCLE": [
+        19,
+        36
+      ],
+      "GATHER-SCATTER": [
+        1,
+        31
+      ],
+      "STACK": [
+        0,
+        25
+      ],
+      "RANDOM": [
+        0,
+        24
+      ],
+      "BIPARTITE": [
+        0,
+        27
+      ],
+      "FAN-IN": [
+        0,
+        23
+      ],
+      "SCATTER-GATHER": [
+        16,
+        25
+      ]
+    }
+  },
+  "test": {
+    "threshold": 30,
+    "alerts": 32,
+    "alerts_per_day": 8.0,
+    "precision": 1.0,
+    "recall_targeted": 0.3150684931506849,
+    "recall_all": 0.16783216783216784,
+    "payment_recall": 0.13002008032128515,
+    "by_pattern": {
+      "STACK": [
+        0,
+        15
+      ],
+      "BIPARTITE": [
+        0,
+        18
+      ],
+      "FAN-OUT": [
+        1,
+        19
+      ],
+      "SCATTER-GATHER": [
+        10,
+        19
+      ],
+      "GATHER-SCATTER": [
+        0,
+        20
+      ],
+      "CYCLE": [
+        12,
+        18
+      ],
+      "RANDOM": [
+        1,
+        17
+      ],
+      "FAN-IN": [
+        0,
+        17
+      ]
+    }
+  },
+  "test_by_threshold": [
+    {
+      "threshold": 0,
+      "alerts": 577,
+      "alerts_per_day": 144.25,
+      "precision": 0.10571923743500866,
+      "recall_targeted": 0.3150684931506849,
+      "recall_all": 0.16783216783216784,
+      "payment_recall": 0.15512048192771086,
+      "by_pattern": {
+        "STACK": [
+          0,
+          15
+        ],
+        "BIPARTITE": [
+          0,
+          18
+        ],
+        "FAN-OUT": [
+          1,
+          19
+        ],
+        "SCATTER-GATHER": [
+          10,
+          19
+        ],
+        "GATHER-SCATTER": [
+          0,
+          20
+        ],
+        "CYCLE": [
+          12,
+          18
+        ],
+        "RANDOM": [
+          1,
+          17
+        ],
+        "FAN-IN": [
+          0,
+          17
+        ]
+      }
+    },
+    {
+      "threshold": 10,
+      "alerts": 577,
+      "alerts_per_day": 144.25,
+      "precision": 0.10571923743500866,
+      "recall_targeted": 0.3150684931506849,
+      "recall_all": 0.16783216783216784,
+      "payment_recall": 0.15512048192771086,
+      "by_pattern": {
+        "STACK": [
+          0,
+          15
+        ],
+        "BIPARTITE": [
+          0,
+          18
+        ],
+        "FAN-OUT": [
+          1,
+          19
+        ],
+        "SCATTER-GATHER": [
+          10,
+          19
+        ],
+        "GATHER-SCATTER": [
+          0,
+          20
+        ],
+        "CYCLE": [
+          12,
+          18
+        ],
+        "RANDOM": [
+          1,
+          17
+        ],
+        "FAN-IN": [
+          0,
+          17
+        ]
+      }
+    },
+    {
+      "threshold": 20,
+      "alerts": 454,
+      "alerts_per_day": 113.5,
+      "precision": 0.11894273127753303,
+      "recall_targeted": 0.3150684931506849,
+      "recall_all": 0.16783216783216784,
+      "payment_recall": 0.14106425702811246,
+      "by_pattern": {
+        "STACK": [
+          0,
+          15
+        ],
+        "BIPARTITE": [
+          0,
+          18
+        ],
+        "FAN-OUT": [
+          1,
+          19
+        ],
+        "SCATTER-GATHER": [
+          10,
+          19
+        ],
+        "GATHER-SCATTER": [
+          0,
+          20
+        ],
+        "CYCLE": [
+          12,
+          18
+        ],
+        "RANDOM": [
+          1,
+          17
+        ],
+        "FAN-IN": [
+          0,
+          17
+        ]
+      }
+    },
+    {
+      "threshold": 30,
+      "alerts": 32,
+      "alerts_per_day": 8.0,
+      "precision": 1.0,
+      "recall_targeted": 0.3150684931506849,
+      "recall_all": 0.16783216783216784,
+      "payment_recall": 0.13002008032128515,
+      "by_pattern": {
+        "STACK": [
+          0,
+          15
+        ],
+        "BIPARTITE": [
+          0,
+          18
+        ],
+        "FAN-OUT": [
+          1,
+          19
+        ],
+        "SCATTER-GATHER": [
+          10,
+          19
+        ],
+        "GATHER-SCATTER": [
+          0,
+          20
+        ],
+        "CYCLE": [
+          12,
+          18
+        ],
+        "RANDOM": [
+          1,
+          17
+        ],
+        "FAN-IN": [
+          0,
+          17
+        ]
+      }
+    },
+    {
+      "threshold": 40,
+      "alerts": 30,
+      "alerts_per_day": 7.5,
+      "precision": 1.0,
+      "recall_targeted": 0.2876712328767123,
+      "recall_all": 0.15384615384615385,
+      "payment_recall": 0.1280120481927711,
+      "by_pattern": {
+        "STACK": [
+          0,
+          15
+        ],
+        "BIPARTITE": [
+          0,
+          18
+        ],
+        "FAN-OUT": [
+          1,
+          19
+        ],
+        "SCATTER-GATHER": [
+          10,
+          19
+        ],
+        "GATHER-SCATTER": [
+          0,
+          20
+        ],
+        "CYCLE": [
+          10,
+          18
+        ],
+        "RANDOM": [
+          1,
+          17
+        ],
+        "FAN-IN": [
+          0,
+          17
+        ]
+      }
+    },
+    {
+      "threshold": 50,
+      "alerts": 24,
+      "alerts_per_day": 6.0,
+      "precision": 1.0,
+      "recall_targeted": 0.273972602739726,
+      "recall_all": 0.14685314685314685,
+      "payment_recall": 0.09136546184738956,
+      "by_pattern": {
+        "STACK": [
+          0,
+          15
+        ],
+        "BIPARTITE": [
+          0,
+          18
+        ],
+        "FAN-OUT": [
+          0,
+          19
+        ],
+        "SCATTER-GATHER": [
+          10,
+          19
+        ],
+        "GATHER-SCATTER": [
+          0,
+          20
+        ],
+        "CYCLE": [
+          10,
+          18
+        ],
+        "RANDOM": [
+          1,
+          17
+        ],
+        "FAN-IN": [
+          0,
+          17
+        ]
+      }
+    },
+    {
+      "threshold": 60,
+      "alerts": 24,
+      "alerts_per_day": 6.0,
+      "precision": 1.0,
+      "recall_targeted": 0.273972602739726,
+      "recall_all": 0.14685314685314685,
+      "payment_recall": 0.09136546184738956,
+      "by_pattern": {
+        "STACK": [
+          0,
+          15
+        ],
+        "BIPARTITE": [
+          0,
+          18
+        ],
+        "FAN-OUT": [
+          0,
+          19
+        ],
+        "SCATTER-GATHER": [
+          10,
+          19
+        ],
+        "GATHER-SCATTER": [
+          0,
+          20
+        ],
+        "CYCLE": [
+          10,
+          18
+        ],
+        "RANDOM": [
+          1,
+          17
+        ],
+        "FAN-IN": [
+          0,
+          17
+        ]
+      }
+    },
+    {
+      "threshold": 70,
+      "alerts": 24,
+      "alerts_per_day": 6.0,
+      "precision": 1.0,
+      "recall_targeted": 0.273972602739726,
+      "recall_all": 0.14685314685314685,
+      "payment_recall": 0.09136546184738956,
+      "by_pattern": {
+        "STACK": [
+          0,
+          15
+        ],
+        "BIPARTITE": [
+          0,
+          18
+        ],
+        "FAN-OUT": [
+          0,
+          19
+        ],
+        "SCATTER-GATHER": [
+          10,
+          19
+        ],
+        "GATHER-SCATTER": [
+          0,
+          20
+        ],
+        "CYCLE": [
+          10,
+          18
+        ],
+        "RANDOM": [
+          1,
+          17
+        ],
+        "FAN-IN": [
+          0,
+          17
+        ]
+      }
+    },
+    {
+      "threshold": 80,
+      "alerts": 24,
+      "alerts_per_day": 6.0,
+      "precision": 1.0,
+      "recall_targeted": 0.273972602739726,
+      "recall_all": 0.14685314685314685,
+      "payment_recall": 0.09136546184738956,
+      "by_pattern": {
+        "STACK": [
+          0,
+          15
+        ],
+        "BIPARTITE": [
+          0,
+          18
+        ],
+        "FAN-OUT": [
+          0,
+          19
+        ],
+        "SCATTER-GATHER": [
+          10,
+          19
+        ],
+        "GATHER-SCATTER": [
+          0,
+          20
+        ],
+        "CYCLE": [
+          10,
+          18
+        ],
+        "RANDOM": [
+          1,
+          17
+        ],
+        "FAN-IN": [
+          0,
+          17
+        ]
+      }
+    },
+    {
+      "threshold": 90,
+      "alerts": 7,
+      "alerts_per_day": 1.75,
+      "precision": 1.0,
+      "recall_targeted": 0.0821917808219178,
+      "recall_all": 0.04195804195804196,
+      "payment_recall": 0.050200803212851405,
+      "by_pattern": {
+        "STACK": [
+          0,
+          15
+        ],
+        "BIPARTITE": [
+          0,
+          18
+        ],
+        "FAN-OUT": [
+          0,
+          19
+        ],
+        "SCATTER-GATHER": [
+          6,
+          19
+        ],
+        "GATHER-SCATTER": [
+          0,
+          20
+        ],
+        "CYCLE": [
+          0,
+          18
+        ],
+        "RANDOM": [
+          0,
+          17
+        ],
+        "FAN-IN": [
+          0,
+          17
+        ]
+      }
+    }
+  ],
+  "known_limits": [
+    "- The dataset is simulated (IBM AMLworld). Numbers on real bank data would differ.",
+    "- Four pattern types (bipartite, gather-scatter, random, stack) have no detector yet.",
+    "- Small sample: 32 test alerts and 143 test attempts, so one case more or less moves precision and recall by several points.",
+    "- The fan-in detector adds no value yet: its alerts fall below the threshold, and even at score \u2265 0 its ~130 alerts a day catch no extra test attempts. It needs a better signal before it is worth an investigator's time.",
+    "- 2-payment cycles (A \u2192 B \u2192 A) are left out on purpose: on the tuning days about 1 in 50 was laundering.",
+    "- The answer key lists 3,209 of the 5,177 laundering payments, so attempt recall only covers those attempts. Payment recall and precision use every label."
+  ]
+}

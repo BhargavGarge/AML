@@ -27,6 +27,7 @@ alerts under ALERT_BUDGET a day), then reported on the TEST days.
 Writes docs/EVALUATION.md and docs/eval_tradeoff.png.
 """
 
+import json
 from collections import defaultdict
 from datetime import UTC, datetime
 from pathlib import Path
@@ -306,6 +307,22 @@ def main() -> None:
     ]
     (DOCS / "EVALUATION.md").write_text("\n".join(lines), encoding="utf-8")
 
+    # The same numbers for the web app's metrics page (served by the API).
+    summary = {
+        "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
+        "threshold": chosen,
+        "alert_budget": ALERT_BUDGET,
+        "periods": {
+            p: [s.date().isoformat(), e.date().isoformat()] for p, (s, e) in PERIODS.items()
+        },
+        "targeted_patterns": sorted(TARGETED),
+        "tuning": tune,
+        "test": test,
+        "test_by_threshold": rows["test"],
+        "known_limits": lines[lines.index("## Known limits") + 2 : -1],
+    }
+    (DOCS / "evaluation.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+
     print(f"Chosen threshold (tuning days): score >= {chosen}")
     print(f"{'':>8} {'alerts/day':>10} {'precision':>10} {'caught(4)':>10} {'caught(8)':>10}")
     for name, r in (("tuning", tune), ("test", test)):
@@ -313,7 +330,7 @@ def main() -> None:
             f"{name:>8} {r['alerts_per_day']:>10.1f} {pct(r['precision']):>10} "
             f"{pct(r['recall_targeted']):>10} {pct(r['recall_all']):>10}"
         )
-    print(f"\nWrote {DOCS / 'EVALUATION.md'} and {DOCS / 'eval_tradeoff.png'}")
+    print(f"\nWrote {DOCS / 'EVALUATION.md'}, evaluation.json and {DOCS / 'eval_tradeoff.png'}")
 
 
 if __name__ == "__main__":

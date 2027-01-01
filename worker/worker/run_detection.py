@@ -13,10 +13,10 @@ How it works:
   3. Merge candidates that share a payment into ONE case: an investigator
      should not open the same money trail twice. A case keeps every
      pattern and reason of its candidates, and the highest score.
-  4. Replace the cases table with the new cases.
-
-Step 4 wipes earlier cases. That is fine while nobody works on cases yet.
-Phase 4 (case workflow) must change it, so investigators' work is kept.
+  4. Save the cases. Cases an investigator has touched (assigned, moved on,
+     noted) are kept as they are; only untouched NEW cases are replaced.
+     A new case that shares a payment with a kept case is skipped: that
+     money trail is already being worked on.
 
 Never reads is_laundering: the answer key is only used in Phase 3.
 """
@@ -29,6 +29,7 @@ from pathlib import Path
 
 import psycopg
 from neo4j import GraphDatabase
+from psycopg.types.json import Jsonb
 
 from worker.config import settings
 from worker.detect_cycle import detect_cycles
@@ -59,24 +60,7 @@ MATCH ()-[t:SENT {tx_id: id}]->()
 RETURN t.tx_id AS tx_id, t.timestamp.epochSeconds AS ts, t.amount_usd AS amount_usd
 """
 
-SCHEMA = """
-CREATE TABLE IF NOT EXISTS cases (
-    case_id     SERIAL PRIMARY KEY,
-    patterns    TEXT[]      NOT NULL,
-    score       INTEGER     NOT NULL CHECK (score BETWEEN 0 AND 100),
-    accounts    TEXT[]      NOT NULL,
-    reasons     TEXT[]      NOT NULL,
-    first_seen  TIMESTAMPTZ NOT NULL,
-    last_seen   TIMESTAMPTZ NOT NULL,
-    status      TEXT        NOT NULL DEFAULT 'NEW',
-    created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-CREATE TABLE IF NOT EXISTS case_transactions (
-    case_id INTEGER NOT NULL REFERENCES cases (case_id) ON DELETE CASCADE,
-    tx_id   BIGINT  NOT NULL,
-    PRIMARY KEY (case_id, tx_id)
-);
-"""
+SCHEMA_FILE = Path(__file__).resolve().parents[2] / "infra" / "schema.sql"
 
 
 def windows() -> list[tuple[str, str]]:
@@ -142,20 +126,47 @@ def merge_into_cases(candidates: list[dict], txs: dict[int, dict]) -> list[dict]
                 "first_seen": min(times),
                 "last_seen": max(times),
                 "tx_ids": tx_ids,
+                "amount_usd": round(sum(txs[t]["amount_usd"] for t in tx_ids), 2),
+                # Each candidate's own structure (source, target, middles ...),
+                # so the API can explain each pattern of a merged case.
+                "members": members,
             }
         )
     return cases
 
 
-def save_cases(cases: list[dict]) -> None:
+UNTOUCHED = """
+    status = 'NEW' AND assignee_id IS NULL
+    AND NOT EXISTS (SELECT 1 FROM notes n WHERE n.case_id = cases.case_id)
+    AND NOT EXISTS (SELECT 1 FROM audit_log a WHERE a.case_id = cases.case_id)
+"""
+
+
+def save_cases(cases: list[dict], started: datetime, parameters: dict) -> int:
+    """Replace untouched cases with the new ones. Returns how many were saved."""
     with psycopg.connect(settings.postgres_dsn) as conn:
-        conn.execute(SCHEMA)
-        conn.execute("TRUNCATE cases RESTART IDENTITY CASCADE")
+        conn.execute(SCHEMA_FILE.read_text(encoding="utf-8"))
+        conn.execute(f"DELETE FROM cases WHERE {UNTOUCHED}")
+        # Number new cases straight after the highest kept one (1 if none are kept).
+        conn.execute(
+            "SELECT setval(pg_get_serial_sequence('cases', 'case_id'),"
+            " COALESCE(MAX(case_id), 0) + 1, false) FROM cases"
+        )
+        kept_txs = {r[0] for r in conn.execute("SELECT tx_id FROM case_transactions")}
+        run_id = conn.execute(
+            "INSERT INTO detection_runs (started_at, parameters) VALUES (%s, %s) RETURNING run_id",
+            (started, Jsonb(parameters)),
+        ).fetchone()[0]
+
+        saved = 0
         with conn.cursor() as cur:
             for c in cases:
+                if kept_txs.intersection(c["tx_ids"]):
+                    continue
                 cur.execute(
-                    """INSERT INTO cases (patterns, score, accounts, reasons, first_seen, last_seen)
-                       VALUES (%s, %s, %s, %s, %s, %s) RETURNING case_id""",
+                    """INSERT INTO cases (patterns, score, accounts, reasons, first_seen,
+                           last_seen, amount_usd, members, detection_run_id)
+                       VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING case_id""",
                     (
                         c["patterns"],
                         c["score"],
@@ -163,6 +174,9 @@ def save_cases(cases: list[dict]) -> None:
                         c["reasons"],
                         c["first_seen"],
                         c["last_seen"],
+                        c["amount_usd"],
+                        Jsonb(c["members"]),
+                        run_id,
                     ),
                 )
                 case_id = cur.fetchone()[0]
@@ -170,6 +184,12 @@ def save_cases(cases: list[dict]) -> None:
                     "INSERT INTO case_transactions (case_id, tx_id) VALUES (%s, %s)",
                     [(case_id, tx) for tx in c["tx_ids"]],
                 )
+                saved += 1
+        conn.execute(
+            "UPDATE detection_runs SET finished_at = now(), case_count = %s WHERE run_id = %s",
+            (saved, run_id),
+        )
+    return saved
 
 
 def detect_all() -> list[dict]:
@@ -189,7 +209,9 @@ def detect_all() -> list[dict]:
 
 def main() -> None:
     t0 = time.time()
-    if "--rescore" in sys.argv:
+    started = datetime.now(UTC)
+    rescore = "--rescore" in sys.argv
+    if rescore:
         candidates = json.loads(CANDIDATES_FILE.read_text(encoding="utf-8"))
     else:
         candidates = detect_all()
@@ -200,10 +222,19 @@ def main() -> None:
         c["score"], c["reasons"] = score(c, txs)
 
     cases = merge_into_cases(candidates, txs)
-    save_cases(cases)
+    parameters = {
+        "windows": WINDOWS,
+        "detectors": [d.__name__ for d in DETECTORS],
+        "rescore_only": rescore,
+        "candidates": len(candidates),
+    }
+    saved = save_cases(cases, started, parameters)
 
     cases.sort(key=lambda c: c["score"], reverse=True)
-    print(f"Saved {len(cases):,} cases to Postgres in {time.time() - t0:.0f}s\n")
+    print(
+        f"Saved {saved:,} of {len(cases):,} cases to Postgres in {time.time() - t0:.0f}s"
+        " (cases already being worked on are kept)\n"
+    )
     print("score  patterns                    accounts  payments")
     for c in cases[:20]:
         print(
