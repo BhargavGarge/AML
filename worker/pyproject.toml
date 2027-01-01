@@ -25,6 +25,8 @@ explore = [
 [tool.ruff]
 line-length = 100
 target-version = "py312"
+# Exploration notebooks are scratch work: keep them out of lint and format checks.
+extend-exclude = ["notebooks"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
