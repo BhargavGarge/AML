@@ -8,6 +8,12 @@ turns each into an explained case, and gives investigators a workflow to review 
 > at 8 alerts a day, and every one of those alerts contained laundering** (a small sample: 32 alerts).
 > Details and limits: [docs/EVALUATION.md](docs/EVALUATION.md).
 
+![A 12-payment laundering ring: the case's plain-English explanation, its signals and timeline, and the money flow drawn as a circle](docs/screenshots/case-cycle.png)
+
+| Case queue | Scatter-gather case | Metrics |
+|---|---|---|
+| ![Case queue sorted by score](docs/screenshots/queue.png) | ![One account splits money across 13 accounts that all pass it on to one target](docs/screenshots/case-scatter-gather.png) | ![Evaluation on the held-back test days](docs/screenshots/metrics.png) |
+
 ## What it does
 
 - **Detects** four laundering shapes in a Neo4j graph of 5 million payments: fan-in, fan-out,
@@ -75,5 +81,9 @@ The API tests include the full workflow over HTTP against a separate `aml_test` 
 (skipped if Postgres isn't running). `web/e2e/workflow.mjs` clicks through the same workflow in a
 headless Edge or Chrome; point it at a test setup, never real cases, because audit rows can't be
 deleted.
+
+`web/scripts/screenshots.mjs` retakes the README screenshots from a running app. It only views
+pages, so it is safe on real cases:
+`node web/scripts/screenshots.mjs <browser.exe> http://localhost:3000 docs/screenshots`.
 
 CI runs the same checks on every push (`.github/workflows/ci.yml`).
